@@ -1,652 +1,563 @@
+
 "use client";
 
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
+
 import {
   IconArrowLeft,
   IconMapPin,
   IconPhone,
   IconUser,
+  IconRefresh,
+  IconPrinter,
 } from "@tabler/icons-react";
 
+import {
+  getAdminOrderById,
+  updateAdminOrderStatus,
+} from "@/api/admin_order_apis";
+
+const statuses = [
+  "Pending",
+  "Confirmed",
+  "Processing",
+  "Packed",
+  "Out For Delivery",
+  "Delivered",
+  "Cancelled",
+];
+
+const getStatus = (order) =>
+  order?.orderStatus || order?.status || "Pending";
+
+const formatDate = (date) => {
+  if (!date) return "—";
+
+  const parsed = new Date(date);
+
+  if (Number.isNaN(parsed.getTime())) return "—";
+
+  return parsed.toLocaleString("en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+};
 
 export default function OrderDetails() {
+  const params = useParams();
+  const orderId = params.id;
 
+  const [order, setOrder] = useState(null);
+  const [selectedStatus, setSelectedStatus] = useState("Pending");
 
-  const order = {
-    id: "ORD001",
-    customer: "Ritesh Mali",
-    phone: "9876543210",
-    address:
-      "Andheri East, Mumbai Maharashtra",
+  const [loading, setLoading] = useState(true);
+  const [updating, setUpdating] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
-    items: [
-      {
-        name: "Fresh Tomato",
-        qty: "2 Kg",
-        price: 80,
-      },
-      {
-        name: "Fresh Potato",
-        qty: "3 Kg",
-        price: 90,
-      },
-    ],
+  const fetchOrder = useCallback(async () => {
+    if (!orderId) return;
 
-    subtotal: 170,
-    delivery: 30,
-    total: 200,
+    try {
+      setLoading(true);
+      setError("");
 
-    status: "Delivered",
+      const response = await getAdminOrderById(orderId);
+
+      const receivedOrder =
+        response.order ||
+        response.data?.order ||
+        response.data;
+
+      if (!receivedOrder) {
+        throw new Error("Order details not found");
+      }
+
+      setOrder(receivedOrder);
+      setSelectedStatus(getStatus(receivedOrder));
+    } catch (err) {
+      console.error("Order details error:", err);
+
+      setError(
+        err.response?.data?.message ||
+          err.message ||
+          "Order details load nahi ho paayi."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [orderId]);
+
+  useEffect(() => {
+    fetchOrder();
+  }, [fetchOrder]);
+
+  const handleStatusUpdate = async () => {
+    if (!order || selectedStatus === getStatus(order)) return;
+
+    try {
+      setUpdating(true);
+      setError("");
+      setSuccess("");
+
+      await updateAdminOrderStatus(orderId, selectedStatus);
+
+      setSuccess("Order status successfully updated.");
+
+      await fetchOrder();
+    } catch (err) {
+      console.error("Status update error:", err);
+
+      setError(
+        err.response?.data?.message ||
+          "Order status update nahi ho paaya."
+      );
+    } finally {
+      setUpdating(false);
+    }
   };
 
+  const handlePrint = () => {
+    window.print();
+  };
 
+  if (loading) {
+    return (
+      <div className="bg-white rounded-xl border border-gray-200 p-12 text-center text-gray-500">
+        Loading order details...
+      </div>
+    );
+  }
 
-  return (
-
-    <div className="space-y-6">
-
-
-      {/* Header */}
-
-
-      <div>
-
+  if (!order) {
+    return (
+      <div className="bg-white rounded-xl border border-gray-200 p-8">
+        <p className="text-red-600">
+          {error || "Order not found"}
+        </p>
 
         <Link
           href="/dashboard/orders"
-          className="inline-flex items-center gap-2 text-green-600 font-medium hover:underline"
+          className="inline-flex items-center gap-2 mt-4 text-green-700 font-medium"
         >
-
-          <IconArrowLeft size={18}/>
-
+          <IconArrowLeft size={18} />
           Back to Orders
-
         </Link>
+      </div>
+    );
+  }
 
+  const customer =
+    order.user || order.customer || {};
 
+  const address =
+    order.address ||
+    order.deliveryAddress ||
+    order.shippingAddress ||
+    {};
 
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between mt-4">
+  const items = order.items || order.orderItems || [];
 
+  const subtotal =
+    order.subtotal ??
+    order.pricing?.subtotal ??
+    0;
 
-          <div>
+  const deliveryCharge =
+    order.deliveryCharge ??
+    order.deliveryFee ??
+    order.pricing?.deliveryCharge ??
+    0;
 
-            <h1 className="text-3xl font-bold text-gray-900">
+  const discount =
+    order.discount ??
+    order.pricing?.discount ??
+    0;
 
-              Order #{order.id}
+  const total =
+    order.totalAmount ??
+    order.grandTotal ??
+    order.total ??
+    order.amount ??
+    0;
 
-            </h1>
+  const paymentStatus =
+    order.paymentStatus ||
+    order.payment?.status ||
+    "Pending";
 
+  const paymentMethod =
+    order.paymentMethod ||
+    order.payment?.method ||
+    "COD";
 
-            <p className="text-gray-500 mt-1">
+  const customerName =
+    customer.name ||
+    order.customerName ||
+    "Customer";
 
-              Order details and delivery information
+  const customerPhone =
+    customer.phone ||
+    customer.mobile ||
+    order.phone ||
+    "—";
 
-            </p>
+  const addressText =
+    typeof address === "string"
+      ? address
+      : [
+          address.fullName,
+          address.addressLine,
+          address.street,
+          address.landmark,
+          address.city,
+          address.state,
+          address.pincode,
+        ]
+          .filter(Boolean)
+          .join(", ");
 
+  return (
+    <div className="space-y-6">
+      {/* HEADER */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 print:hidden">
+        <div>
+          <Link
+            href="/dashboard/orders"
+            className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-green-700 mb-3"
+          >
+            <IconArrowLeft size={18} />
+            Back to Orders
+          </Link>
 
-          </div>
+          <h1 className="text-2xl font-bold text-gray-900">
+            Order #{String(order.orderId || order._id).slice(-8)}
+          </h1>
 
-
-
-
-          <span className="mt-3 md:mt-0 px-4 py-2 rounded-full bg-green-100 text-green-700 font-semibold">
-
-            {order.status}
-
-          </span>
-
-
-
+          <p className="text-sm text-gray-500 mt-1">
+            Order placed on {formatDate(order.createdAt)}
+          </p>
         </div>
 
-
+        <button
+          onClick={handlePrint}
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 border border-gray-200 rounded-lg text-sm font-medium hover:bg-gray-50"
+        >
+          <IconPrinter size={18} />
+          Print Invoice
+        </button>
       </div>
 
-
-
-
-
-      {/* Customer & Address */}
-
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-
-        {/* Customer */}
-
-
-        <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6">
-
-
-          <h2 className="text-xl font-bold mb-5">
-
-            Customer Details
-
-          </h2>
-
-
-
-          <div className="space-y-4">
-
-
-            <div className="flex items-center gap-3">
-
-              <div className="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center">
-
-                <IconUser
-                  size={20}
-                  className="text-green-600"
-                />
-
-              </div>
-
-
-              <div>
-
-                <p className="text-sm text-gray-500">
-                  Name
-                </p>
-
-                <p className="font-semibold">
-                  {order.customer}
-                </p>
-
-              </div>
-
-
-            </div>
-
-
-
-
-
-            <div className="flex items-center gap-3">
-
-
-              <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center">
-
-                <IconPhone
-                  size={20}
-                  className="text-blue-600"
-                />
-
-              </div>
-
-
-              <div>
-
-                <p className="text-sm text-gray-500">
-                  Phone
-                </p>
-
-                <p className="font-semibold">
-                  {order.phone}
-                </p>
-
-              </div>
-
-
-            </div>
-
-
-
-          </div>
-
-
+      {/* ALERTS */}
+      {error && (
+        <div className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">
+          {error}
         </div>
+      )}
 
-
-
-
-
-        {/* Address */}
-
-
-        <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6">
-
-
-          <h2 className="text-xl font-bold mb-5">
-
-            Delivery Address
-
-          </h2>
-
-
-          <div className="flex gap-3">
-
-
-            <div className="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center">
-
-              <IconMapPin
-                size={20}
-                className="text-red-600"
-              />
-
-            </div>
-
-
-
-            <p className="text-gray-600 leading-relaxed">
-
-              {order.address}
-
-            </p>
-
-
-
-          </div>
-
-
+      {success && (
+        <div className="p-4 bg-green-50 border border-green-200 text-green-700 rounded-lg text-sm">
+          {success}
         </div>
-
-
-
-      </div>
-            {/* Order Items */}
-
-      <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6">
-
-
-        <h2 className="text-xl font-bold mb-6">
-
-          Order Items
-
-        </h2>
-
-
-
-        <div className="overflow-x-auto">
-
-
-          <table className="w-full">
-
-
-            <thead className="bg-gray-50">
-
-
-              <tr>
-
-
-                <th className="px-5 py-4 text-left">
-                  Product
-                </th>
-
-
-                <th className="px-5 py-4 text-left">
-                  Quantity
-                </th>
-
-
-                <th className="px-5 py-4 text-left">
-                  Price
-                </th>
-
-
-              </tr>
-
-
-            </thead>
-
-
-
-            <tbody>
-
-
-              {order.items.map((item, index) => (
-
-
-                <tr
-                  key={index}
-                  className="border-t border-gray-100"
-                >
-
-
-                  <td className="px-5 py-4 font-semibold">
-
-                    {item.name}
-
-                  </td>
-
-
-
-                  <td className="px-5 py-4">
-
-                    {item.qty}
-
-                  </td>
-
-
-
-
-                  <td className="px-5 py-4 font-semibold">
-
-                    ₹{item.price}
-
-                  </td>
-
-
-
-                </tr>
-
-
-              ))}
-
-
-
-            </tbody>
-
-
-          </table>
-
-
-        </div>
-
-
-
-      </div>
-
-
-
-
-
-      {/* Payment Summary */}
-
-
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-
-
-        <div className="lg:col-span-2 bg-white rounded-3xl border border-gray-100 shadow-sm p-6">
-
-
-          <h2 className="text-xl font-bold mb-6">
-
-            Payment Summary
-
-          </h2>
-
-
-
-          <div className="space-y-4">
-
-
-            <div className="flex justify-between">
-
-              <span className="text-gray-500">
-                Subtotal
-              </span>
-
-              <span className="font-semibold">
-                ₹{order.subtotal}
-              </span>
-
-            </div>
-
-
-
-
-            <div className="flex justify-between">
-
-
-              <span className="text-gray-500">
-                Delivery Charge
-              </span>
-
-
-              <span className="font-semibold">
-                ₹{order.delivery}
-              </span>
-
-
-            </div>
-
-
-
-
-            <div className="border-t pt-4 flex justify-between">
-
-
-              <span className="text-lg font-bold">
-                Total
-              </span>
-
-
-              <span className="text-lg font-bold text-green-600">
-
-                ₹{order.total}
-
-              </span>
-
-
-            </div>
-
-
-          </div>
-
-
-        </div>
-
-
-
-
-
-        {/* Payment Status */}
-
-
-
-        <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6">
-
-
-          <h2 className="text-xl font-bold mb-6">
-
-            Payment
-
-          </h2>
-
-
-
-          <div className="bg-green-100 rounded-2xl p-5 text-center">
-
-
-            <p className="text-sm text-gray-600">
-
-              Payment Status
-
-            </p>
-
-
-            <h3 className="text-2xl font-bold text-green-700 mt-2">
-
-              Paid
-
-            </h3>
-
-
-          </div>
-
-
-
-        </div>
-
-
-
-      </div>
-            {/* Order Timeline */}
-
-      <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6">
-
-
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
-
-
-          <h2 className="text-xl font-bold">
-
-            Order Timeline
-
-          </h2>
-
-
-
-          <select
-            className="border rounded-xl px-4 py-3 outline-none focus:border-green-600"
-          >
-
-            <option>
-              Pending
-            </option>
-
-            <option>
-              Confirmed
-            </option>
-
-            <option>
-              Packed
-            </option>
-
-            <option>
-              Out For Delivery
-            </option>
-
-            <option>
-              Delivered
-            </option>
-
-            <option>
-              Cancelled
-            </option>
-
-
-          </select>
-
-
-        </div>
-
-
-
-
-
-        <div className="space-y-6">
-
-
-
-          {[
-            {
-              title: "Order Placed",
-              date: "06 Aug 2026 - 10:30 AM",
-              done: true,
-            },
-
-            {
-              title: "Order Confirmed",
-              date: "06 Aug 2026 - 10:45 AM",
-              done: true,
-            },
-
-            {
-              title: "Packed",
-              date: "06 Aug 2026 - 11:15 AM",
-              done: true,
-            },
-
-            {
-              title: "Out For Delivery",
-              date: "06 Aug 2026 - 12:00 PM",
-              done: true,
-            },
-
-            {
-              title: "Delivered",
-              date: "06 Aug 2026 - 01:00 PM",
-              done: true,
-            },
-
-          ].map((step,index)=>(
-
-
-            <div
-              key={index}
-              className="flex items-start gap-4"
-            >
-
-
-              <div
-                className={`w-4 h-4 mt-1 rounded-full ${
-                  step.done
-                    ? "bg-green-600"
-                    : "bg-gray-300"
-                }`}
-              />
-
-
-              <div>
-
-                <h3 className="font-semibold text-gray-900">
-
-                  {step.title}
-
-                </h3>
-
-
-                <p className="text-sm text-gray-500">
-
-                  {step.date}
-
-                </p>
-
-
+        {/* LEFT CONTENT */}
+        <div className="lg:col-span-2 space-y-6">
+          {/* CUSTOMER DETAILS */}
+          <div className="bg-white border border-gray-200 rounded-xl p-5">
+            <h2 className="font-semibold text-gray-900 mb-5">
+              Customer Details
+            </h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div className="flex items-start gap-3">
+                <div className="p-2 bg-gray-100 rounded-lg">
+                  <IconUser size={20} />
+                </div>
+
+                <div>
+                  <p className="text-xs text-gray-500">Customer Name</p>
+                  <p className="font-medium text-gray-900 mt-1">
+                    {customerName}
+                  </p>
+                </div>
               </div>
 
+              <div className="flex items-start gap-3">
+                <div className="p-2 bg-gray-100 rounded-lg">
+                  <IconPhone size={20} />
+                </div>
 
+                <div>
+                  <p className="text-xs text-gray-500">Phone Number</p>
+                  <p className="font-medium text-gray-900 mt-1">
+                    {customerPhone}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* DELIVERY ADDRESS */}
+          <div className="bg-white border border-gray-200 rounded-xl p-5">
+            <h2 className="font-semibold text-gray-900 mb-4">
+              Delivery Address
+            </h2>
+
+            <div className="flex items-start gap-3">
+              <div className="p-2 bg-green-50 text-green-700 rounded-lg">
+                <IconMapPin size={20} />
+              </div>
+
+              <div>
+                <p className="font-medium text-gray-900">
+                  {address.fullName || customerName}
+                </p>
+
+                <p className="text-sm text-gray-600 mt-1 leading-6">
+                  {addressText || "Address not available"}
+                </p>
+
+                {address.phone && (
+                  <p className="text-sm text-gray-500 mt-1">
+                    Phone: {address.phone}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* ORDER ITEMS */}
+          <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+            <div className="p-5 border-b border-gray-100">
+              <h2 className="font-semibold text-gray-900">
+                Order Items ({items.length})
+              </h2>
             </div>
 
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left">
+                <thead className="bg-gray-50 text-gray-600">
+                  <tr>
+                    <th className="px-5 py-3">Product</th>
+                    <th className="px-5 py-3">Quantity</th>
+                    <th className="px-5 py-3">Price</th>
+                    <th className="px-5 py-3">Total</th>
+                  </tr>
+                </thead>
 
-          ))}
+                <tbody className="divide-y divide-gray-100">
+                  {items.map((item, index) => {
+                    const product =
+                      item.product || item.productDetails || {};
 
+                    const name =
+                      product.name ||
+                      item.name ||
+                      item.productName ||
+                      "Product";
 
+                    const quantity = Number(
+                      item.quantity || item.qty || 1
+                    );
 
+                    const price = Number(
+                      item.price ??
+                      item.unitPrice ??
+                      item.variant?.price ??
+                      0
+                    );
+
+                    const itemTotal =
+                      Number(item.totalPrice) ||
+                      quantity * price;
+
+                    return (
+                      <tr key={item._id || index}>
+                        <td className="px-5 py-4 font-medium text-gray-900">
+                          {name}
+                        </td>
+
+                        <td className="px-5 py-4 text-gray-600">
+                          {quantity}{" "}
+                          {item.unit || item.variant?.unit || ""}
+                        </td>
+
+                        <td className="px-5 py-4 text-gray-600">
+                          ₹{price.toFixed(2)}
+                        </td>
+
+                        <td className="px-5 py-4 font-medium text-gray-900">
+                          ₹{itemTotal.toFixed(2)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+
+                  {items.length === 0 && (
+                    <tr>
+                      <td
+                        colSpan="4"
+                        className="text-center py-8 text-gray-500"
+                      >
+                        No order items found
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* PAYMENT SUMMARY */}
+          <div className="bg-white border border-gray-200 rounded-xl p-5">
+            <h2 className="font-semibold text-gray-900 mb-5">
+              Payment Summary
+            </h2>
+
+            <div className="space-y-3 text-sm">
+              <div className="flex justify-between text-gray-600">
+                <span>Subtotal</span>
+                <span>₹{Number(subtotal).toFixed(2)}</span>
+              </div>
+
+              <div className="flex justify-between text-gray-600">
+                <span>Delivery Charge</span>
+                <span>₹{Number(deliveryCharge).toFixed(2)}</span>
+              </div>
+
+              {Number(discount) > 0 && (
+                <div className="flex justify-between text-green-700">
+                  <span>Discount</span>
+                  <span>- ₹{Number(discount).toFixed(2)}</span>
+                </div>
+              )}
+
+              <div className="border-t border-gray-100 pt-3 flex justify-between font-bold text-base text-gray-900">
+                <span>Total Amount</span>
+                <span>₹{Number(total).toFixed(2)}</span>
+              </div>
+            </div>
+          </div>
         </div>
 
+        {/* RIGHT SIDEBAR */}
+        <div className="space-y-6">
+          {/* STATUS UPDATE */}
+          <div className="bg-white border border-gray-200 rounded-xl p-5">
+            <h2 className="font-semibold text-gray-900 mb-4">
+              Update Order Status
+            </h2>
 
+            <label className="block text-sm text-gray-600 mb-2">
+              Current Status
+            </label>
 
+            <select
+              value={selectedStatus}
+              onChange={(e) => setSelectedStatus(e.target.value)}
+              className="w-full border border-gray-200 rounded-lg px-3 py-3 text-sm outline-none focus:ring-2 focus:ring-green-500"
+            >
+              {statuses.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+
+            <button
+              onClick={handleStatusUpdate}
+              disabled={
+                updating ||
+                selectedStatus === getStatus(order)
+              }
+              className="w-full mt-4 bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg text-sm font-semibold disabled:opacity-50"
+            >
+              {updating ? "Updating..." : "Update Order"}
+            </button>
+          </div>
+
+          {/* PAYMENT STATUS */}
+          <div className="bg-white border border-gray-200 rounded-xl p-5">
+            <h2 className="font-semibold text-gray-900 mb-4">
+              Payment Details
+            </h2>
+
+            <div className="flex justify-between items-center mb-3">
+              <span className="text-sm text-gray-500">
+                Payment Method
+              </span>
+
+              <span className="text-sm font-medium text-gray-900">
+                {typeof paymentMethod === "string"
+                  ? paymentMethod
+                  : paymentMethod?.method || "COD"}
+              </span>
+            </div>
+
+            <div className="flex justify-between items-center">
+              <span className="text-sm text-gray-500">
+                Payment Status
+              </span>
+
+              <span className="text-sm font-semibold text-gray-900">
+                {typeof paymentStatus === "string"
+                  ? paymentStatus
+                  : paymentStatus?.status || "Pending"}
+              </span>
+            </div>
+          </div>
+
+          {/* ORDER TIMELINE */}
+          <div className="bg-white border border-gray-200 rounded-xl p-5">
+            <h2 className="font-semibold text-gray-900 mb-5">
+              Order Timeline
+            </h2>
+
+            {order.timeline?.length > 0 ? (
+              <div className="space-y-5">
+                {order.timeline.map((entry, index) => (
+                  <div
+                    key={entry._id || index}
+                    className="flex gap-3"
+                  >
+                    <div className="w-3 h-3 mt-1.5 rounded-full bg-green-500 shrink-0" />
+
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">
+                        {entry.status}
+                      </p>
+
+                      <p className="text-xs text-gray-500 mt-1">
+                        {formatDate(entry.timestamp || entry.createdAt)}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-sm text-gray-500 space-y-4">
+                <p>Current Status: {getStatus(order)}</p>
+                <p>Order Placed: {formatDate(order.createdAt)}</p>
+                <p>
+                  Last Updated: {formatDate(order.updatedAt)}
+                </p>
+              </div>
+            )}
+          </div>
+
+          <button
+            onClick={fetchOrder}
+            className="w-full flex items-center justify-center gap-2 border border-gray-200 rounded-lg py-3 text-sm font-medium hover:bg-gray-50 print:hidden"
+          >
+            <IconRefresh size={17} />
+            Refresh Order
+          </button>
+        </div>
       </div>
-
-
-
-
-
-      {/* Action Buttons */}
-
-
-
-      <div className="flex flex-col sm:flex-row justify-end gap-4">
-
-
-        <button
-          className="px-6 py-3 rounded-xl border hover:bg-gray-50 transition"
-        >
-
-          Print Invoice
-
-        </button>
-
-
-
-        <button
-          className="px-6 py-3 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold transition"
-        >
-
-          Update Order
-
-        </button>
-
-
-      </div>
-
-
-
     </div>
-
   );
-
 }
