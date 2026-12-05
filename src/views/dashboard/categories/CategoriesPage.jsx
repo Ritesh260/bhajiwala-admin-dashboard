@@ -11,7 +11,7 @@ import {
   IconTrash,
 } from "@tabler/icons-react";
 
-import { getCategories } from "@/api/category_api";
+import { deleteCategory, getCategories } from "@/api/category_api";
 
 export default function CategoriesPage() {
   const [categories, setCategories] = useState([]);
@@ -59,6 +59,15 @@ export default function CategoriesPage() {
     fetchCategories();
   }, []);
 
+  const handleDelete = async (category) => {
+    if (!window.confirm(`Delete "${category.name}"?`)) return;
+    try {
+      await deleteCategory(category._id);
+      await fetchCategories();
+    } catch (deleteError) {
+      setError(deleteError.response?.data?.message || "Failed to delete category");
+    }
+  };
   // ==========================================
   // FILTER CATEGORIES
   // ==========================================
@@ -459,6 +468,7 @@ export default function CategoriesPage() {
                         {/* Delete */}
 
                         <button
+                          onClick={() => handleDelete(category)}
                           className="w-9 h-9 rounded-lg border border-gray-200 hover:bg-red-50 flex items-center justify-center transition"
                         >
 

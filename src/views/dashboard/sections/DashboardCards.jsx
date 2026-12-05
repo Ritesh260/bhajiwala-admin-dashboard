@@ -8,117 +8,48 @@ import {
   IconTrendingUp,
 } from "@tabler/icons-react";
 
-const stats = [
-  {
-    id: 1,
-    title: "Total Revenue",
-    value: "₹1,24,580",
-    growth: "+18.4%",
-    subtitle: "Compared to last month",
-    icon: IconCurrencyRupee,
-    bg: "bg-green-100",
-    color: "text-green-600",
-  },
-  {
-    id: 2,
-    title: "Total Orders",
-    value: "1,286",
-    growth: "+12.6%",
-    subtitle: "Compared to last month",
-    icon: IconShoppingCart,
-    bg: "bg-blue-100",
-    color: "text-blue-600",
-  },
-  {
-    id: 3,
-    title: "Products",
-    value: "245",
-    growth: "+8.1%",
-    subtitle: "Active products",
-    icon: IconPackage,
-    bg: "bg-orange-100",
-    color: "text-orange-600",
-  },
-  {
-    id: 4,
-    title: "Customers",
-    value: "865",
-    growth: "+22.3%",
-    subtitle: "New customers",
-    icon: IconUsers,
-    bg: "bg-purple-100",
-    color: "text-purple-600",
-  },
-];
+const money = (value) =>
+  "₹" + Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+const number = (value) => Number(value || 0).toLocaleString("en-IN");
 
-export default function DashboardCards() {
+export default function DashboardCards({ overview = {}, loading = false }) {
+  const stats = [
+    { id: "revenue", title: "Revenue", value: money(overview.revenue), change: overview.revenueChange, subtitle: "vs previous period", icon: IconCurrencyRupee, bg: "bg-green-100", color: "text-green-600" },
+    { id: "orders", title: "Orders", value: number(overview.orders), change: overview.ordersChange, subtitle: "in selected period", icon: IconShoppingCart, bg: "bg-blue-100", color: "text-blue-600" },
+    { id: "products", title: "Active Products", value: number(overview.activeProducts), change: null, subtitle: "currently available", icon: IconPackage, bg: "bg-orange-100", color: "text-orange-600" },
+    { id: "customers", title: "Customers", value: number(overview.customers), change: overview.customerChange, subtitle: number(overview.newCustomers) + " new in period", icon: IconUsers, bg: "bg-purple-100", color: "text-purple-600" },
+  ];
+
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
       {stats.map((item) => {
         const Icon = item.icon;
-
+        const positive = Number(item.change || 0) >= 0;
         return (
-          <div
-            key={item.id}
-            className="group bg-white rounded-3xl border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 p-6 hover:-translate-y-1"
-          >
-            <div className="flex items-start justify-between">
+          <article key={item.id} className="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+            <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-sm text-gray-500">
-                  {item.title}
-                </p>
-
-                <h2 className="text-3xl font-bold text-gray-900 mt-3">
-                  {item.value}
+                <p className="text-sm text-gray-500">{item.title}</p>
+                <h2 className="mt-3 text-3xl font-bold text-gray-900">
+                  {loading ? <span className="inline-block h-9 w-28 animate-pulse rounded bg-gray-100" /> : item.value}
                 </h2>
               </div>
-
-              <div
-                className={`w-14 h-14 rounded-2xl flex items-center justify-center ${item.bg}`}
-              >
-                <Icon
-                  size={28}
-                  className={item.color}
-                />
+              <div className={"flex h-14 w-14 items-center justify-center rounded-2xl " + item.bg}>
+                <Icon size={28} className={item.color} />
               </div>
             </div>
-
-            <div className="mt-8 flex items-center justify-between">
-
-              <div className="flex items-center gap-2">
-
-                <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center">
-
-                  <IconTrendingUp
-                    size={16}
-                    className="text-green-600"
-                  />
-
-                </div>
-
-                <span className="font-semibold text-green-600">
-                  {item.growth}
+            <div className="mt-7 flex min-h-8 items-center justify-between gap-2">
+              {item.change === null ? (
+                <span className="text-sm font-semibold text-gray-600">Live inventory</span>
+              ) : (
+                <span className={"inline-flex items-center gap-1 text-sm font-semibold " + (positive ? "text-green-600" : "text-red-600")}>
+                  <IconTrendingUp size={16} className={positive ? "" : "rotate-180"} />
+                  {positive ? "+" : ""}{Number(item.change || 0).toFixed(1)}%
                 </span>
-
-              </div>
-
-              <span className="text-xs text-gray-400 text-right">
-                {item.subtitle}
-              </span>
-
+              )}
+              <span className="text-right text-xs text-gray-400">{item.subtitle}</span>
             </div>
-
-            {/* Bottom Progress */}
-
-            <div className="mt-5 h-2 rounded-full bg-gray-100 overflow-hidden">
-
-              <div
-                className="h-full bg-green-600 rounded-full"
-                style={{ width: "75%" }}
-              />
-
-            </div>
-          </div>
+          </article>
         );
       })}
     </div>

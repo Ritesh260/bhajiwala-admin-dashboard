@@ -9,187 +9,48 @@ import {
   CartesianGrid,
   Tooltip,
 } from "recharts";
+import { IconCurrencyRupee } from "@tabler/icons-react";
 
-import {
-  IconTrendingUp,
-  IconCurrencyRupee,
-} from "@tabler/icons-react";
+const money = (value) => "₹" + Number(value || 0).toLocaleString("en-IN");
 
-const revenueData = [
-  { month: "Jan", revenue: 28000 },
-  { month: "Feb", revenue: 35000 },
-  { month: "Mar", revenue: 42000 },
-  { month: "Apr", revenue: 39000 },
-  { month: "May", revenue: 51000 },
-  { month: "Jun", revenue: 56000 },
-  { month: "Jul", revenue: 63000 },
-  { month: "Aug", revenue: 59000 },
-  { month: "Sep", revenue: 72000 },
-  { month: "Oct", revenue: 81000 },
-  { month: "Nov", revenue: 91000 },
-  { month: "Dec", revenue: 105000 },
-];
-
-export default function RevenueChart() {
+export default function RevenueChart({ year, onYearChange, data = [], loading = false }) {
+  const total = data.reduce((sum, month) => sum + Number(month.revenue || 0), 0);
+  const monthsWithSales = data.filter((month) => Number(month.revenue) > 0).length;
+  const monthAverage = total / 12;
+  const currentYear = new Date().getFullYear();
   return (
-    <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6">
-
-      {/* Header */}
-
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-
+    <section className="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm">
+      <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
         <div>
-
-          <h2 className="text-2xl font-bold text-gray-900">
-            Revenue Analytics
-          </h2>
-
-          <p className="text-gray-500 mt-1">
-            Monthly revenue performance
-          </p>
-
+          <h2 className="text-2xl font-bold text-gray-900">Revenue Analytics</h2>
+          <p className="mt-1 text-gray-500">Order revenue recorded in the selected year</p>
         </div>
-
-        <select className="w-fit border border-gray-200 rounded-xl px-4 py-2 outline-none focus:border-green-600">
-          <option>2026</option>
-          <option>2025</option>
-          <option>2024</option>
+        <select value={year} onChange={(event) => onYearChange(Number(event.target.value))} className="w-fit rounded-xl border border-gray-200 px-4 py-2 outline-none focus:border-green-600">
+          {Array.from({ length: 6 }, (_, index) => currentYear - index).map((value) => <option key={value} value={value}>{value}</option>)}
         </select>
-
       </div>
-
-      {/* Stats */}
-
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mt-8">
-
-        <div className="bg-green-50 rounded-2xl p-5">
-
-          <div className="flex items-center justify-between">
-
-            <div>
-
-              <p className="text-sm text-gray-500">
-                Total Revenue
-              </p>
-
-              <h3 className="text-3xl font-bold mt-2">
-                ₹7.4L
-              </h3>
-
-            </div>
-
-            <div className="w-12 h-12 rounded-xl bg-green-600 flex items-center justify-center">
-
-              <IconCurrencyRupee
-                className="text-white"
-                size={24}
-              />
-
-            </div>
-
-          </div>
-
+      <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-3">
+        <div className="flex items-center justify-between rounded-2xl bg-green-50 p-5">
+          <div><p className="text-sm text-gray-500">Annual Revenue</p><h3 className="mt-2 text-2xl font-bold">{loading ? "Loading…" : money(total)}</h3></div>
+          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-green-600"><IconCurrencyRupee className="text-white" size={24} /></span>
         </div>
-
-        <div className="bg-blue-50 rounded-2xl p-5">
-
-          <p className="text-sm text-gray-500">
-            Avg. Order Value
-          </p>
-
-          <h3 className="text-3xl font-bold mt-2">
-            ₹468
-          </h3>
-
-        </div>
-
-        <div className="bg-orange-50 rounded-2xl p-5">
-
-          <div className="flex items-center gap-2 text-green-600">
-
-            <IconTrendingUp size={22} />
-
-            <span className="font-semibold">
-              +23.8%
-            </span>
-
-          </div>
-
-          <p className="text-gray-500 mt-3">
-            Growth from last year
-          </p>
-
-        </div>
-
+        <div className="rounded-2xl bg-blue-50 p-5"><p className="text-sm text-gray-500">Monthly Average</p><h3 className="mt-2 text-2xl font-bold">{money(monthAverage)}</h3></div>
+        <div className="rounded-2xl bg-orange-50 p-5"><p className="text-sm text-gray-500">Months With Sales</p><h3 className="mt-2 text-2xl font-bold">{monthsWithSales} / 12</h3></div>
       </div>
-
-      {/* Chart */}
-
-      <div className="h-[380px] mt-10">
-
-        <ResponsiveContainer width="100%" height="100%">
-
-          <AreaChart data={revenueData}>
-
-            <defs>
-
-              <linearGradient
-                id="greenGradient"
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="1"
-              >
-
-                <stop
-                  offset="5%"
-                  stopColor="#16A34A"
-                  stopOpacity={0.35}
-                />
-
-                <stop
-                  offset="95%"
-                  stopColor="#16A34A"
-                  stopOpacity={0}
-                />
-
-              </linearGradient>
-
-            </defs>
-
-            <CartesianGrid
-              strokeDasharray="3 3"
-              vertical={false}
-              stroke="#F1F5F9"
-            />
-
-            <XAxis
-              dataKey="month"
-              tickLine={false}
-              axisLine={false}
-            />
-
-            <YAxis
-              tickLine={false}
-              axisLine={false}
-            />
-
-            <Tooltip />
-
-            <Area
-              type="monotone"
-              dataKey="revenue"
-              stroke="#16A34A"
-              strokeWidth={4}
-              fill="url(#greenGradient)"
-            />
-
-          </AreaChart>
-
-        </ResponsiveContainer>
-
+      <div className="mt-10 h-[360px]">
+        {data.length ? (
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={data}>
+              <defs><linearGradient id="dashboardRevenueGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#16A34A" stopOpacity={0.35} /><stop offset="95%" stopColor="#16A34A" stopOpacity={0} /></linearGradient></defs>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+              <XAxis dataKey="name" tickLine={false} axisLine={false} />
+              <YAxis tickLine={false} axisLine={false} tickFormatter={(value) => "₹" + Number(value).toLocaleString("en-IN")} />
+              <Tooltip formatter={(value) => money(value)} />
+              <Area type="monotone" dataKey="revenue" name="Revenue" stroke="#16A34A" strokeWidth={3} fill="url(#dashboardRevenueGradient)" />
+            </AreaChart>
+          </ResponsiveContainer>
+        ) : <div className="flex h-full items-center justify-center text-gray-500">No revenue recorded for {year}.</div>}
       </div>
-
-    </div>
+    </section>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 import Link from "next/link";
 import {
@@ -8,11 +9,14 @@ import {
 import ImageUpload from "@/components/ImageUpload/ImageUpload";
 import {
   createCategory,
+  getCategories,
   getCategoryById,
   updateCategory,
 } from "@/api/category_api";
 
 export default function CategoryForm({ id }) {
+  const router = useRouter();
+  const [categories, setCategories] = useState([]);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -30,6 +34,12 @@ export default function CategoryForm({ id }) {
     seoTitle: "",
     seoDescription: "",
   });
+  useEffect(() => {
+    getCategories()
+      .then((response) => setCategories(response.categories || []))
+      .catch((error) => console.error("Failed to load parent categories:", error));
+  }, []);
+
   useEffect(() => {
   if (!id) return;
 
@@ -122,6 +132,7 @@ const handleImageChange = (e) => {
       console.log("Category Updated:", response);
 
       alert("Category updated successfully");
+      router.push("/dashboard/categories");
     } else {
       // CREATE
       response = await createCategory(data);
@@ -129,6 +140,7 @@ const handleImageChange = (e) => {
       console.log("Category Created:", response);
 
       alert("Category created successfully");
+      router.push("/dashboard/categories");
     }
 
   } catch (error) {
@@ -275,21 +287,14 @@ const handleImageChange = (e) => {
               className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-green-600"
             >
 
-              <option value="">
-                Main Category
-              </option>
-
-              <option>
-                Vegetables
-              </option>
-
-              <option>
-                Fruits
-              </option>
-
-              <option>
-                Grocery
-              </option>
+              <option value="">Main Category</option>
+              {categories
+                .filter((category) => category._id !== id)
+                .map((category) => (
+                  <option key={category._id} value={category._id}>
+                    {category.name}
+                  </option>
+                ))}
 
 
             </select>

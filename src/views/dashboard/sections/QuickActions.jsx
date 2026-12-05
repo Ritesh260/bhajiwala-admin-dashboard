@@ -31,7 +31,7 @@ const actions = [
   },
   {
     title: "Coupons",
-    href: "/dashboard/coupons/form",
+    href: "/dashboard/offers/discounts/form",
     icon: IconDiscount2,
     color: "bg-purple-100 text-purple-600",
   },

@@ -1,194 +1,43 @@
 "use client";
 
 import Link from "next/link";
-import {
-  IconArrowRight,
-  IconEye,
-} from "@tabler/icons-react";
+import { IconArrowRight, IconEye } from "@tabler/icons-react";
 
-const orders = [
-  {
-    id: "#ORD-1001",
-    customer: "Rahul Sharma",
-    items: 5,
-    amount: "₹680",
-    payment: "Paid",
-    status: "Delivered",
-  },
-  {
-    id: "#ORD-1002",
-    customer: "Priya Patel",
-    items: 2,
-    amount: "₹320",
-    payment: "Paid",
-    status: "Processing",
-  },
-  {
-    id: "#ORD-1003",
-    customer: "Amit Verma",
-    items: 8,
-    amount: "₹1,240",
-    payment: "Pending",
-    status: "Pending",
-  },
-  {
-    id: "#ORD-1004",
-    customer: "Sneha Joshi",
-    items: 3,
-    amount: "₹540",
-    payment: "Paid",
-    status: "Delivered",
-  },
-];
-
-const statusClasses = {
-  Delivered: "bg-green-100 text-green-700",
-  Processing: "bg-blue-100 text-blue-700",
-  Pending: "bg-orange-100 text-orange-700",
+const money = (value) => "₹" + Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+const statusStyle = (status) => {
+  if (status === "Delivered") return "bg-green-100 text-green-700";
+  if (["Confirmed", "Preparing", "Ready for Pickup", "Picked Up", "Out for Delivery"].includes(status)) return "bg-blue-100 text-blue-700";
+  if (status === "Cancelled") return "bg-red-100 text-red-700";
+  return "bg-orange-100 text-orange-700";
 };
 
-export default function RecentOrders() {
+export default function RecentOrders({ orders = [], loading = false }) {
   return (
-    <div className="bg-white rounded-3xl border border-gray-100 shadow-sm">
-
-      {/* Header */}
-
-      <div className="flex items-center justify-between p-6 border-b border-gray-100">
-
-        <div>
-
-          <h2 className="text-xl font-bold text-gray-900">
-            Recent Orders
-          </h2>
-
-          <p className="text-sm text-gray-500 mt-1">
-            Latest customer orders
-          </p>
-
+    <section className="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm">
+      <div className="flex items-center justify-between gap-3 border-b border-gray-100 p-6">
+        <div><h2 className="text-xl font-bold text-gray-900">Recent Orders</h2><p className="mt-1 text-sm text-gray-500">Latest orders received</p></div>
+        <Link href="/dashboard/orders" className="flex items-center gap-2 font-semibold text-green-600 hover:text-green-700">View All <IconArrowRight size={18} /></Link>
+      </div>
+      {loading ? <p className="p-8 text-center text-gray-500">Loading orders…</p> : orders.length ? (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[680px]">
+            <thead><tr className="border-b border-gray-100 text-left text-sm text-gray-500"><th className="px-5 py-4">Order</th><th className="px-5 py-4">Customer</th><th className="px-5 py-4">Items</th><th className="px-5 py-4">Total</th><th className="px-5 py-4">Payment</th><th className="px-5 py-4">Status</th><th className="px-5 py-4"></th></tr></thead>
+            <tbody>
+              {orders.map((order) => (
+                <tr key={order._id} className="border-b border-gray-50 text-sm last:border-0 hover:bg-gray-50">
+                  <td className="px-5 py-4 font-semibold text-gray-900">{order.orderNumber}</td>
+                  <td className="px-5 py-4">{order.user?.name || order.deliveryAddress?.fullName || "Customer"}</td>
+                  <td className="px-5 py-4">{order.itemCount || 0}</td>
+                  <td className="px-5 py-4 font-semibold">{money(order.totalAmount)}</td>
+                  <td className="px-5 py-4">{order.paymentStatus || "Pending"}</td>
+                  <td className="px-5 py-4"><span className={"rounded-full px-3 py-1 text-xs font-semibold " + statusStyle(order.orderStatus)}>{order.orderStatus}</span></td>
+                  <td className="px-5 py-4"><Link href={"/dashboard/orders/" + order._id} aria-label={"View order " + order.orderNumber} className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 hover:bg-green-50"><IconEye size={18} /></Link></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-
-        <Link
-          href="/dashboard/orders"
-          className="flex items-center gap-2 text-green-600 font-semibold hover:text-green-700"
-        >
-          View All
-          <IconArrowRight size={18} />
-        </Link>
-
-      </div>
-
-      {/* Table */}
-
-      <div className="overflow-x-auto">
-
-        <table className="w-full">
-
-          <thead>
-
-            <tr className="border-b border-gray-100 text-left">
-
-              <th className="px-6 py-4 text-sm font-semibold text-gray-500">
-                Order ID
-              </th>
-
-              <th className="px-6 py-4 text-sm font-semibold text-gray-500">
-                Customer
-              </th>
-
-              <th className="px-6 py-4 text-sm font-semibold text-gray-500">
-                Items
-              </th>
-
-              <th className="px-6 py-4 text-sm font-semibold text-gray-500">
-                Amount
-              </th>
-
-              <th className="px-6 py-4 text-sm font-semibold text-gray-500">
-                Payment
-              </th>
-
-              <th className="px-6 py-4 text-sm font-semibold text-gray-500">
-                Status
-              </th>
-
-              <th className="px-6 py-4"></th>
-
-            </tr>
-
-          </thead>
-
-          <tbody>
-
-            {orders.map((order) => (
-
-              <tr
-                key={order.id}
-                className="border-b border-gray-100 hover:bg-gray-50 transition"
-              >
-
-                <td className="px-6 py-5 font-semibold text-gray-900">
-                  {order.id}
-                </td>
-
-                <td className="px-6 py-5">
-                  {order.customer}
-                </td>
-
-                <td className="px-6 py-5">
-                  {order.items}
-                </td>
-
-                <td className="px-6 py-5 font-semibold">
-                  {order.amount}
-                </td>
-
-                <td className="px-6 py-5">
-
-                  <span
-                    className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                      order.payment === "Paid"
-                        ? "bg-green-100 text-green-700"
-                        : "bg-red-100 text-red-600"
-                    }`}
-                  >
-                    {order.payment}
-                  </span>
-
-                </td>
-
-                <td className="px-6 py-5">
-
-                  <span
-                    className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                      statusClasses[order.status]
-                    }`}
-                  >
-                    {order.status}
-                  </span>
-
-                </td>
-
-                <td className="px-6 py-5">
-
-                  <Link
-                    href={`/dashboard/orders/${order.id}`}
-                    className="w-10 h-10 rounded-xl border border-gray-200 flex items-center justify-center hover:bg-green-50 transition"
-                  >
-                    <IconEye size={18} />
-                  </Link>
-
-                </td>
-
-              </tr>
-
-            ))}
-
-          </tbody>
-
-        </table>
-
-      </div>
-
-    </div>
+      ) : <p className="p-8 text-center text-gray-500">No orders have been placed yet.</p>}
+    </section>
   );
 }

@@ -1,81 +1,25 @@
 "use client";
 
-const activities = [
-  {
-    title: "New Product Added",
-    desc: "Organic Tomato added to inventory",
-    time: "Today • 10:45 AM",
-    color: "bg-green-500",
-  },
-  {
-    title: "Order Delivered",
-    desc: "Order #ORD-1021 delivered",
-    time: "Today • 09:20 AM",
-    color: "bg-blue-500",
-  },
-  {
-    title: "Coupon Created",
-    desc: "SAVE20 coupon activated",
-    time: "Yesterday",
-    color: "bg-orange-500",
-  },
-  {
-    title: "Customer Registered",
-    desc: "A new customer joined",
-    time: "Yesterday",
-    color: "bg-purple-500",
-  },
-];
+import Link from "next/link";
 
-export default function ActivityTimeline() {
+export default function ActivityTimeline({ activities = [], loading = false }) {
   return (
-    <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6">
-
-      <h2 className="text-xl font-bold mb-8">
-        Recent Activity
-      </h2>
-
-      <div className="space-y-8">
-
-        {activities.map((item, index) => (
-
-          <div
-            key={index}
-            className="flex gap-5"
-          >
-
-            <div className="flex flex-col items-center">
-
-              <div className={`w-4 h-4 rounded-full ${item.color}`} />
-
-              {index !== activities.length - 1 && (
-                <div className="w-0.5 flex-1 bg-gray-200 mt-2" />
-              )}
-
+    <section className="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm">
+      <h2 className="mb-7 text-xl font-bold text-gray-900">Recent Activity</h2>
+      {loading ? <p className="py-8 text-center text-gray-500">Loading activity…</p> : activities.length ? (
+        <div className="space-y-5">
+          {activities.map((item, index) => (
+            <div key={item.id} className="flex gap-4">
+              <div className="flex flex-col items-center"><span className={"mt-1 h-3 w-3 rounded-full " + (item.type === "order" ? "bg-blue-500" : item.type === "product" ? "bg-green-500" : "bg-purple-500")} />{index < activities.length - 1 && <span className="mt-2 w-px flex-1 bg-gray-200" />}</div>
+              <div className="min-w-0 flex-1">
+                <h3 className="font-semibold text-gray-900">{item.title}</h3>
+                {item.href ? <Link href={item.href} className="mt-1 block truncate text-sm text-gray-600 hover:text-green-700">{item.description}</Link> : <p className="mt-1 text-sm text-gray-600">{item.description}</p>}
+                <time className="mt-1 block text-xs text-gray-400" dateTime={item.createdAt}>{item.createdAt ? new Date(item.createdAt).toLocaleString("en-IN") : ""}</time>
+              </div>
             </div>
-
-            <div>
-
-              <h4 className="font-semibold">
-                {item.title}
-              </h4>
-
-              <p className="text-gray-500 mt-1">
-                {item.desc}
-              </p>
-
-              <span className="text-xs text-gray-400">
-                {item.time}
-              </span>
-
-            </div>
-
-          </div>
-
-        ))}
-
-      </div>
-
-    </div>
+          ))}
+        </div>
+      ) : <p className="py-8 text-center text-gray-500">No recent store activity.</p>}
+    </section>
   );
 }

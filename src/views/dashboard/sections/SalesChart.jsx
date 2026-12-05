@@ -10,107 +10,45 @@ import {
   CartesianGrid,
 } from "recharts";
 
-const salesData = [
-  { name: "Mon", sales: 4200 },
-  { name: "Tue", sales: 5800 },
-  { name: "Wed", sales: 4900 },
-  { name: "Thu", sales: 7600 },
-  { name: "Fri", sales: 8900 },
-  { name: "Sat", sales: 9800 },
-  { name: "Sun", sales: 7200 },
-];
+const money = (value) => "₹" + Number(value || 0).toLocaleString("en-IN");
 
-export default function SalesChart() {
+export default function SalesChart({ sales = [], period, onPeriodChange, overview = {}, loading = false }) {
+  const total = sales.reduce((sum, entry) => sum + Number(entry.sales || 0), 0);
+  const change = Number(overview.revenueChange || 0);
   return (
-    <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6">
-
-      {/* Header */}
-
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-
+    <section className="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-
-          <h2 className="text-xl font-bold text-gray-900">
-            Sales Overview
-          </h2>
-
-          <p className="text-sm text-gray-500 mt-1">
-            Weekly sales performance
-          </p>
-
+          <h2 className="text-xl font-bold text-gray-900">Sales Overview</h2>
+          <p className="mt-1 text-sm text-gray-500">Completed sales from live orders</p>
         </div>
-
-        <select className="border border-gray-200 rounded-xl px-4 py-2 outline-none focus:border-green-600">
-
-          <option>This Week</option>
-          <option>This Month</option>
-          <option>This Year</option>
-
+        <select value={period} onChange={(event) => onPeriodChange(event.target.value)} className="rounded-xl border border-gray-200 px-4 py-2 outline-none focus:border-green-600">
+          <option value="week">This Week</option>
+          <option value="month">This Month</option>
+          <option value="year">This Year</option>
         </select>
-
       </div>
-
-      {/* Revenue */}
-
       <div className="mt-6 flex items-end gap-3">
-
-        <h3 className="text-4xl font-bold text-gray-900">
-          ₹45,860
-        </h3>
-
-        <span className="mb-2 px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-semibold">
-          +18.5%
-        </span>
-
+        <h3 className="text-4xl font-bold text-gray-900">{loading ? "Loading…" : money(total)}</h3>
+        {!loading && (
+          <span className={"mb-1 rounded-full px-3 py-1 text-sm font-semibold " + (change >= 0 ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700")}>
+            {change >= 0 ? "+" : ""}{change.toFixed(1)}% vs prior period
+          </span>
+        )}
       </div>
-
-      {/* Chart */}
-
-      <div className="h-[350px] mt-8">
-
-        <ResponsiveContainer width="100%" height="100%">
-
-          <LineChart data={salesData}>
-
-            <CartesianGrid
-              strokeDasharray="3 3"
-              vertical={false}
-              stroke="#F1F5F9"
-            />
-
-            <XAxis
-              dataKey="name"
-              tickLine={false}
-              axisLine={false}
-            />
-
-            <YAxis
-              tickLine={false}
-              axisLine={false}
-            />
-
-            <Tooltip />
-
-            <Line
-              type="monotone"
-              dataKey="sales"
-              stroke="#16A34A"
-              strokeWidth={4}
-              dot={{
-                r: 5,
-                fill: "#16A34A",
-              }}
-              activeDot={{
-                r: 7,
-              }}
-            />
-
-          </LineChart>
-
-        </ResponsiveContainer>
-
+      <div className="mt-8 h-[350px]">
+        {sales.length ? (
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={sales}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+              <XAxis dataKey="name" tickLine={false} axisLine={false} />
+              <YAxis tickLine={false} axisLine={false} tickFormatter={(value) => "₹" + Number(value).toLocaleString("en-IN")} />
+              <Tooltip formatter={(value) => money(value)} />
+              <Line type="monotone" dataKey="sales" name="Sales" stroke="#16A34A" strokeWidth={4} dot={{ r: 4, fill: "#16A34A" }} activeDot={{ r: 7 }} />
+            </LineChart>
+          </ResponsiveContainer>
+        ) : <div className="flex h-full items-center justify-center text-gray-500">{loading ? "Loading sales…" : "No sales in this period."}</div>}
       </div>
-
-    </div>
+    </section>
   );
 }

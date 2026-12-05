@@ -12,6 +12,7 @@ import {
   IconUser,
   IconList,
   IconCirclePlus,
+  IconPhoto,
 } from "@tabler/icons-react";
 
 const dashboardMenu = [
@@ -65,6 +66,13 @@ const dashboardMenu = [
     ],
   },
 
+  {
+    id: "gallery",
+    title: "Gallery",
+    icon: IconPhoto,
+    href: "/dashboard/gallery",
+    order: 4,
+  },
   {
     id: "orders",
     title: "Orders",

@@ -1,84 +1,26 @@
 "use client";
 
-import {
-  IconBell,
-  IconShoppingCart,
-  IconPackage,
-  IconMessageCircle,
-  IconCreditCard,
-} from "@tabler/icons-react";
+import Link from "next/link";
+import { IconBell, IconShoppingCart, IconPackage } from "@tabler/icons-react";
 
-const notifications = [
-  {
-    id: 1,
-    title: "New Order Received",
-    desc: "#ORD-1024 placed by Rahul Sharma",
-    time: "2 min ago",
-    icon: IconShoppingCart,
-    color: "bg-green-100 text-green-600",
-  },
-  {
-    id: 2,
-    title: "Payment Successful",
-    desc: "₹1,250 received successfully",
-    time: "10 min ago",
-    icon: IconCreditCard,
-    color: "bg-blue-100 text-blue-600",
-  },
-  {
-    id: 3,
-    title: "Low Stock Alert",
-    desc: "Tomato stock is running low",
-    time: "35 min ago",
-    icon: IconPackage,
-    color: "bg-orange-100 text-orange-600",
-  },
-  {
-    id: 4,
-    title: "New Review",
-    desc: "Customer rated 5 stars ⭐",
-    time: "1 hour ago",
-    icon: IconMessageCircle,
-    color: "bg-purple-100 text-purple-600",
-  },
-];
-
-export default function Notifications() {
+export default function Notifications({ notifications = [], loading = false }) {
   return (
-    <div className="bg-white rounded-3xl border border-gray-100 shadow-sm">
-
-      <div className="p-6 border-b border-gray-100 flex items-center gap-3">
-        <IconBell className="text-green-600" />
-        <h2 className="font-bold text-xl">Notifications</h2>
-      </div>
-
-      <div className="divide-y divide-gray-100">
-
-        {notifications.map((item) => {
-          const Icon = item.icon;
-
-          return (
-            <div
-              key={item.id}
-              className="p-5 flex gap-4 hover:bg-gray-50 transition"
-            >
-              <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${item.color}`}>
-                <Icon size={22} />
-              </div>
-
-              <div className="flex-1">
-                <h4 className="font-semibold">{item.title}</h4>
-                <p className="text-sm text-gray-500 mt-1">{item.desc}</p>
-              </div>
-
-              <span className="text-xs text-gray-400 whitespace-nowrap">
-                {item.time}
-              </span>
-            </div>
-          );
-        })}
-
-      </div>
-    </div>
+    <section className="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm">
+      <div className="flex items-center gap-3 border-b border-gray-100 p-6"><IconBell className="text-green-600" /><div><h2 className="text-xl font-bold">Notifications</h2><p className="mt-1 text-sm text-gray-500">Open orders and low-stock alerts</p></div><span className="ml-auto rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-700">{loading ? "…" : notifications.length}</span></div>
+      {loading ? <p className="p-8 text-center text-gray-500">Checking for alerts…</p> : notifications.length ? (
+        <div className="divide-y divide-gray-100">
+          {notifications.map((item) => {
+            const Icon = item.type === "order" ? IconShoppingCart : IconPackage;
+            return (
+              <Link key={item.id} href={item.href || "/dashboard"} className="flex gap-4 p-5 transition hover:bg-gray-50">
+                <span className={"flex h-11 w-11 shrink-0 items-center justify-center rounded-xl " + (item.type === "order" ? "bg-blue-100 text-blue-600" : "bg-orange-100 text-orange-600")}><Icon size={21} /></span>
+                <span className="min-w-0 flex-1"><span className="block font-semibold text-gray-900">{item.title}</span><span className="mt-1 block text-sm text-gray-500">{item.description}</span></span>
+                <time className="whitespace-nowrap text-xs text-gray-400">{item.createdAt ? new Date(item.createdAt).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" }) : ""}</time>
+              </Link>
+            );
+          })}
+        </div>
+      ) : <p className="p-8 text-center text-gray-500">You’re all caught up. No active alerts.</p>}
+    </section>
   );
 }

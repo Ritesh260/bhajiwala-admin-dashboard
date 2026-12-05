@@ -87,7 +87,7 @@ export default function ImageUpload({
   };
 
   return (
-    <div className="space-y-3">
+    <div className="w-full min-w-0 space-y-3">
 
       <label className="block text-sm font-semibold text-gray-700">
         {label}
@@ -210,9 +210,9 @@ export default function ImageUpload({
 
           </div>
 
-          <div className="flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between">
+          <div className="flex min-w-0 flex-col gap-4 p-4">
 
-            <div className="flex items-center gap-3">
+            <div className="flex min-w-0 items-center gap-3">
 
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-green-100">
 
@@ -223,9 +223,9 @@ export default function ImageUpload({
 
               </div>
 
-              <div>
+              <div className="min-w-0">
 
-                <h4 className="font-semibold text-gray-800">
+                <h4 className="break-words font-semibold text-gray-800">
                   Image Uploaded Successfully
                 </h4>
 
@@ -237,12 +237,13 @@ export default function ImageUpload({
 
             </div>
 
-            <div className="flex flex-wrap gap-3">
+            <div className="grid w-full grid-cols-2 gap-2">
 
               <button
                 type="button"
+                aria-label="Replace image"
                 onClick={openFilePicker}
-                className="inline-flex items-center gap-2 rounded-xl border border-green-600 px-4 py-2 text-green-600 transition hover:bg-green-50"
+                className="inline-flex min-w-0 items-center justify-center gap-1 rounded-xl border border-green-600 px-2 py-2 text-sm text-green-700 transition hover:bg-green-50"
               >
                 <IconRefresh size={18} />
                 Replace
@@ -250,6 +251,7 @@ export default function ImageUpload({
 
               <button
                 type="button"
+                aria-label="Delete image"
                 onClick={() => {
                   setPreview(null);
                   setError("");
@@ -267,10 +269,10 @@ export default function ImageUpload({
                     });
                   }
                 }}
-                className="inline-flex items-center gap-2 rounded-xl border border-red-300 px-4 py-2 text-red-600 transition hover:bg-red-50"
+                className="inline-flex min-w-0 items-center justify-center gap-1 rounded-xl border border-red-300 px-2 py-2 text-sm text-red-600 transition hover:bg-red-50"
               >
                 <IconX size={18} />
-                Remove
+                Delete
               </button>
 
             </div>
