@@ -39,9 +39,9 @@ export default function Topbar() {
         setAdmin({ name: "Admin", role: "Administrator", profileImage: "" });
       }
     };
-    loadAdmin();
+    const timer = window.setTimeout(loadAdmin, 0);
     window.addEventListener("adminProfileUpdated", loadAdmin);
-    return () => window.removeEventListener("adminProfileUpdated", loadAdmin);
+    return () => { window.clearTimeout(timer); window.removeEventListener("adminProfileUpdated", loadAdmin); };
   }, []);
 
   useEffect(() => {

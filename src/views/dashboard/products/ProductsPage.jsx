@@ -13,6 +13,7 @@ import {
 
 import { getProducts, deleteProduct } from "@/api/product_api";
 import { getCategories } from "@/api/category_api";
+import PdfDownloadButton from "@/components/common/PdfDownloadButton";
 
 export default function ProductsPage() {
   const [products, setProducts] = useState([]);

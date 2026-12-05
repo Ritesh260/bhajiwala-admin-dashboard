@@ -20,6 +20,7 @@ import {
   approveDeliveryPartner,
   rejectDeliveryPartner,
 } from "@/api/delivery_apis";
+import PdfDownloadButton from "@/components/common/PdfDownloadButton";
 
 export default function DeliveryPage() {
   const [partners, setPartners] = useState([]);
@@ -211,7 +212,8 @@ export default function DeliveryPage() {
           </p>
         </div>
 
-        <button
+        <PdfDownloadButton title="Delivery partners" columns={[{label:"Name",value:(p)=>p.fullName||p.name},{label:"Phone",value:(p)=>p.mobile||p.phone},{label:"Vehicle",value:(p)=>p.vehicleType||p.vehicle},{label:"Status",value:(p)=>p.applicationStatus||p.status}]} rows={partners} filename="delivery-partners" />
+<button
           onClick={fetchPartners}
           disabled={loading}
           className="flex items-center gap-2 border border-gray-200 hover:bg-gray-50 px-5 py-3 rounded-xl font-semibold transition disabled:opacity-50"

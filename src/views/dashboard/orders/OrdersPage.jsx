@@ -13,6 +13,7 @@ import {
 } from "@tabler/icons-react";
 
 import { getAdminOrders } from "@/api/admin_order_apis";
+import PdfDownloadButton from "@/components/common/PdfDownloadButton";
 
 const PAGE_SIZE = 10;
 
@@ -264,6 +265,7 @@ export default function OrdersPage() {
             <IconDownload size={18} />
             Export Orders
           </button>
+          <PdfDownloadButton title="Orders" columns={[{label:"Order",value:(o)=>getOrderId(o)},{label:"Customer",value:(o)=>getCustomerName(o)},{label:"Items",value:(o)=>getOrderItemsCount(o)},{label:"Amount",value:(o)=>getOrderAmount(o)},{label:"Payment",value:(o)=>getPaymentStatus(o)},{label:"Status",value:(o)=>getOrderStatus(o)},{label:"Date",value:(o)=>formatDate(o.createdAt||o.date)}]} rows={filteredOrders} filename="orders" />
         </div>
       </div>
 

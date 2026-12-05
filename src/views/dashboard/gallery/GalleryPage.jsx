@@ -16,6 +16,7 @@ import {
   getGalleryItems,
   updateGalleryItem,
 } from "@/api/gallery_api";
+import PdfDownloadButton from "@/components/common/PdfDownloadButton";
 
 const emptyForm = {
   title: "",
@@ -191,7 +192,7 @@ export default function GalleryPage() {
       </form>
 
       <section>
-        <h2 className="mb-5 text-xl font-bold text-gray-900">Gallery Images ({items.length})</h2>
+        <div className="flex items-center justify-between gap-3"><h2 className="mb-5 text-xl font-bold text-gray-900">Gallery Images ({items.length})</h2><PdfDownloadButton title="Gallery" columns={[{label:"Title",key:"title"},{label:"Caption",key:"caption"},{label:"Alt text",key:"alt"},{label:"Status",key:"status"},{label:"Order",key:"order"}]} rows={items} filename="gallery" /></div>
         {loading ? (
           <p className="rounded-2xl bg-white p-8 text-center text-gray-500">Loading gallery...</p>
         ) : items.length ? (

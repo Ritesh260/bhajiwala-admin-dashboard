@@ -1,5 +1,6 @@
 
 "use client";
+import PdfDownloadButton from "@/components/common/PdfDownloadButton";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -156,6 +157,7 @@ export default function ComboOffersPage() {
 
           </div>
 
+          <div className="mb-3 flex justify-end"><PdfDownloadButton title="Combo offers" columns={[{label:"Combo",value:(r)=>r.title||r.name},{label:"Items",value:(r)=>(r.items||[]).map((i)=>i.product?.name||i.name).join(', ')},{label:"Price",value:(r)=>r.price||r.comboPrice},{label:"Status",value:(r)=>r.status}]} rows={filteredCombos} filename="combo-offers" /></div>
           <h1 className="text-2xl font-bold text-gray-900">
             Combo Offers
           </h1>

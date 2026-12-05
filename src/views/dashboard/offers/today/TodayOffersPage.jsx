@@ -1,5 +1,6 @@
 
 "use client";
+import PdfDownloadButton from "@/components/common/PdfDownloadButton";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -164,6 +165,7 @@ export default function TodayOffersPage() {
             Back to Offer Management
           </Link>
 
+          <div className="mb-3 flex justify-end"><PdfDownloadButton title="Today offers" columns={[{label:"Offer",value:(r)=>r.title||r.name||r.product?.name||r.comboName},{label:"Discount",value:(r)=>r.discountPercentage??r.discount??r.offerPrice},{label:"Start",value:(r)=>r.startDate},{label:"End",value:(r)=>r.endDate},{label:"Status",value:(r)=>r.status}]} rows={filteredOffers} filename="today-offers" /></div>
           <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
             Today's Offers
           </h1>

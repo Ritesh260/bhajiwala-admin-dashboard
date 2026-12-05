@@ -1,5 +1,6 @@
 
 "use client";
+import PdfDownloadButton from "@/components/common/PdfDownloadButton";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -145,6 +146,7 @@ export default function SeasonalOffersPage() {
 
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
+          <div className="mb-3 flex justify-end"><PdfDownloadButton title="Seasonal offers" columns={[{label:"Offer",value:(r)=>r.title||r.name},{label:"Description",value:(r)=>r.description},{label:"Start",value:(r)=>r.startDate},{label:"End",value:(r)=>r.endDate},{label:"Status",value:(r)=>r.status}]} rows={filteredOffers} filename="seasonal-offers" /></div>
           <h1 className="text-2xl font-bold text-gray-900">
             Seasonal Offers
           </h1>

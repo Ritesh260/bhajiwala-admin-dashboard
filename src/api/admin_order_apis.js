@@ -48,3 +48,8 @@ export const updateAdminPaymentStatus = async (
 
   return data;
 };
+
+export const cancelAdminOrder = async (orderId, data) => {
+  const { data: response } = await api.post(`/user/orders/admin/${orderId}/cancel`, data);
+  return response;
+};

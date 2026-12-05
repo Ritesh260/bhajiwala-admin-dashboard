@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import PdfDownloadButton from "@/components/common/PdfDownloadButton";
 import Link from "next/link";
 import {
   IconSearch,
@@ -83,18 +84,7 @@ export default function CustomersPage(){
 
 
 
-        <button
-          className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl font-semibold transition"
-        >
-
-
-          <IconDownload size={20}/>
-
-
-          Export Customers
-
-
-        </button>
+        <PdfDownloadButton title="Customers" columns={[{label:"Name",key:"name"},{label:"Email",key:"email"},{label:"Phone",key:"phone"},{label:"Orders",key:"orders"},{label:"Total spent",key:"spent"},{label:"Status",key:"status"},{label:"Joined",key:"joined"}]} rows={customers} filename="customers" />
 
 
 

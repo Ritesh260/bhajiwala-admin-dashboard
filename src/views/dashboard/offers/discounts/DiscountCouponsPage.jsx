@@ -1,5 +1,6 @@
 
 "use client";
+import PdfDownloadButton from "@/components/common/PdfDownloadButton";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -180,6 +181,7 @@ export default function DiscountCouponsPage() {
             </span>
           </div>
 
+          <div className="mb-3 flex justify-end"><PdfDownloadButton title="Discount coupons" columns={[{label:"Code",value:(r)=>r.code||r.couponCode},{label:"Title",value:(r)=>r.title||r.name},{label:"Discount",value:(r)=>r.discountPercentage??r.discountAmount},{label:"Valid until",value:(r)=>r.endDate||r.expiryDate},{label:"Status",value:(r)=>r.status}]} rows={filteredCoupons} filename="discount-coupons" /></div>
           <h1 className="text-2xl font-bold text-gray-900">
             Discount Coupons
           </h1>

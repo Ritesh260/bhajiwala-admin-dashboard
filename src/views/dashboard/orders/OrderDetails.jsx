@@ -17,16 +17,17 @@ import {
 import {
   getAdminOrderById,
   updateAdminOrderStatus,
+  cancelAdminOrder,
 } from "@/api/admin_order_apis";
 
 const statuses = [
   "Pending",
   "Confirmed",
-  "Processing",
-  "Packed",
-  "Out For Delivery",
+  "Preparing",
+  "Ready for Pickup",
+  "Picked Up",
+  "Out for Delivery",
   "Delivered",
-  "Cancelled",
 ];
 
 const getStatus = (order) =>
@@ -56,6 +57,9 @@ export default function OrderDetails() {
   const [updating, setUpdating] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [showCancelModal, setShowCancelModal] = useState(false);
+  const [cancelReason, setCancelReason] = useState("");
+  const [cancelNotes, setCancelNotes] = useState("");
 
   const fetchOrder = useCallback(async () => {
     if (!orderId) return;
@@ -121,6 +125,16 @@ export default function OrderDetails() {
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleAdminCancel = async () => {
+    if (!cancelReason.trim() || updating) return;
+    try {
+      setUpdating(true); setError(""); setSuccess("");
+      await cancelAdminOrder(orderId, { reason: cancelReason, notes: cancelNotes });
+      setShowCancelModal(false); setSuccess("Order cancelled. Any paid amount has been queued for refund review."); await fetchOrder();
+    } catch (err) { setError(err.response?.data?.message || "Unable to cancel order"); }
+    finally { setUpdating(false); }
   };
 
   if (loading) {
@@ -248,7 +262,10 @@ export default function OrderDetails() {
           <IconPrinter size={18} />
           Print Invoice
         </button>
+        {getStatus(order) !== "Delivered" && getStatus(order) !== "Cancelled" && <button onClick={() => setShowCancelModal(true)} className="rounded-lg border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50">Cancel Order</button>}
       </div>
+
+      {showCancelModal && <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/50 p-4"><div role="dialog" aria-modal="true" aria-labelledby="admin-cancel-title" className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl"><h2 id="admin-cancel-title" className="text-lg font-bold">Cancel order</h2><p className="mt-1 text-sm text-gray-500">Stock will be restored only if the order has not been picked up. Paid orders enter refund review.</p><label className="mt-5 block text-sm font-semibold">Reason<input value={cancelReason} onChange={(event) => setCancelReason(event.target.value)} required maxLength={300} className="mt-2 w-full rounded-xl border px-3 py-3" placeholder="Reason for cancellation" /></label><label className="mt-4 block text-sm font-semibold">Admin notes<textarea value={cancelNotes} onChange={(event) => setCancelNotes(event.target.value)} maxLength={1000} rows={3} className="mt-2 w-full rounded-xl border px-3 py-3" /></label><div className="mt-6 flex justify-end gap-3"><button onClick={() => setShowCancelModal(false)} className="rounded-xl border px-4 py-2 text-sm">Keep order</button><button onClick={handleAdminCancel} disabled={!cancelReason.trim() || updating} className="rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{updating ? "Cancelling…" : "Confirm cancellation"}</button></div></div></div>}
 
       {/* ALERTS */}
       {error && (

@@ -13,6 +13,7 @@ import {
   IconList,
   IconCirclePlus,
   IconPhoto,
+  IconWallet,
 } from "@tabler/icons-react";
 
 const dashboardMenu = [
@@ -136,6 +137,14 @@ const dashboardMenu = [
     icon: IconTruck,
     href: "/dashboard/delivery",
     order: 7,
+  },
+
+  {
+    id: "finance",
+    title: "Finance & Settlements",
+    icon: IconWallet,
+    href: "/dashboard/finance",
+    order: 8,
   },
 
   {

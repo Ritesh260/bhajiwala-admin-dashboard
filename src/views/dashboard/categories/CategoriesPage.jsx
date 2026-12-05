@@ -12,6 +12,7 @@ import {
 } from "@tabler/icons-react";
 
 import { deleteCategory, getCategories } from "@/api/category_api";
+import PdfDownloadButton from "@/components/common/PdfDownloadButton";
 
 export default function CategoriesPage() {
   const [categories, setCategories] = useState([]);
