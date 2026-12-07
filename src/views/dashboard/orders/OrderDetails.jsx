@@ -18,6 +18,7 @@ import {
   getAdminOrderById,
   updateAdminOrderStatus,
   cancelAdminOrder,
+  retryAdminOrderDispatch,
 } from "@/api/admin_order_apis";
 
 const statuses = [
@@ -118,6 +119,23 @@ export default function OrderDetails() {
         err.response?.data?.message ||
           "Order status update nahi ho paaya."
       );
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+
+  const handleRetryDispatch = async () => {
+    if (!order || updating) return;
+    try {
+      setUpdating(true);
+      setError("");
+      setSuccess("");
+      const response = await retryAdminOrderDispatch(orderId);
+      setSuccess(response.message || "Delivery dispatch restarted.");
+      await fetchOrder();
+    } catch (err) {
+      setError(err.response?.data?.message || "Unable to retry delivery dispatch.");
     } finally {
       setUpdating(false);
     }
@@ -255,6 +273,17 @@ export default function OrderDetails() {
           </p>
         </div>
 
+        {order.dispatch?.status === "Exhausted" &&
+          !order.deliveryPartner?.partnerId &&
+          !["Delivered", "Cancelled", "Picked Up", "Out for Delivery"].includes(order.orderStatus) && (
+            <button
+              onClick={handleRetryDispatch}
+              disabled={updating}
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-amber-200 px-4 py-2.5 text-sm font-semibold text-amber-800 hover:bg-amber-50 disabled:opacity-50"
+            >
+              {updating ? "Retrying..." : "Retry Delivery Dispatch"}
+            </button>
+          )}
         <button
           onClick={handlePrint}
           className="inline-flex items-center justify-center gap-2 px-4 py-2.5 border border-gray-200 rounded-lg text-sm font-medium hover:bg-gray-50"

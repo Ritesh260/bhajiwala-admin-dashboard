@@ -133,6 +133,17 @@ export default function OrdersPage() {
     fetchOrders();
   }, [fetchOrders]);
 
+  useEffect(() => {
+    const refreshOrders = () => fetchOrders(true);
+    const intervalId = window.setInterval(refreshOrders, 20000);
+    window.addEventListener("focus", refreshOrders);
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener("focus", refreshOrders);
+    };
+  }, [fetchOrders]);
+
   const filteredOrders = useMemo(() => {
     return orders.filter((order) => {
       const orderId = String(getOrderId(order)).toLowerCase();
