@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -12,7 +12,7 @@ import {
 
 import dashboardMenu from "@/data/dashboardMenu";
 
-export default function Sidebar() {
+export default function Sidebar({ onNavigate }) {
   const pathname = usePathname();
 
   const [openMenus, setOpenMenus] = useState({
@@ -114,6 +114,7 @@ export default function Sidebar() {
                           <Link
                             key={child.title}
                             href={child.href}
+                            onClick={onNavigate}
                             className={`flex items-center gap-3 px-4 py-3 rounded-xl transition ${
                               active
                                 ? "bg-green-100 text-green-700 font-semibold"
@@ -143,6 +144,7 @@ export default function Sidebar() {
               <Link
                 key={item.id}
                 href={item.href}
+                onClick={onNavigate}
                 className={`flex items-center gap-3 px-4 py-3 rounded-2xl transition ${
                   active
                     ? "bg-green-100 text-green-700 font-semibold"

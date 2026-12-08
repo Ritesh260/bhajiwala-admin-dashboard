@@ -17,7 +17,7 @@ import {
   IconSettings,
   IconLogout,
 } from "@tabler/icons-react";
-export default function Topbar() {
+export default function Topbar({ onMenuClick }) {
   const router = useRouter();
 
   const [darkMode, setDarkMode] = useState(false);
@@ -72,7 +72,7 @@ export default function Topbar() {
 };
 
   return (
-    <header className="h-20 bg-[#F8FAF5]/90 backdrop-blur-xl border-b border-gray-200 px-4 lg:px-8 flex items-center justify-between">
+    <header className="flex h-16 items-center justify-between bg-[#F8FAF5]/90 px-3 backdrop-blur-xl sm:h-20 sm:px-4 lg:px-8">
 
       {/* Left */}
 
@@ -80,7 +80,7 @@ export default function Topbar() {
 
         {/* Mobile Menu */}
 
-        <button className="lg:hidden w-11 h-11 rounded-xl border border-gray-200 bg-white flex items-center justify-center hover:bg-gray-50 transition">
+        <button type="button" onClick={onMenuClick} aria-label="Open navigation menu" className="lg:hidden flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-white transition hover:bg-gray-50">
 
           <IconMenu2 size={22} />
 
@@ -113,7 +113,7 @@ export default function Topbar() {
 
         <button
           onClick={() => setDarkMode(!darkMode)}
-          className="w-11 h-11 rounded-xl bg-white border border-gray-200 hover:bg-green-50 transition flex items-center justify-center"
+          className="hidden sm:flex w-11 h-11 rounded-xl bg-white border border-gray-200 hover:bg-green-50 transition items-center justify-center"
         >
 
           {darkMode ? (
